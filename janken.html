@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>じゃんけんバトル</title>
+
+<style>
+body {
+  background: black;
+  color: white;
+  font-family: monospace;
+  text-align: center;
+}
+
+/* ウィンドウ */
+.box {
+  border: 3px solid white;
+  padding: 15px;
+  margin: 15px auto;
+  width: 320px;
+  background: rgba(0,0,0,0.9);
+}
+
+.hand {
+  font-size: 40px;
+}
+
+.enemy {
+  font-size: 60px;
+}
+
+button {
+  font-size: 16px;
+  padding: 10px;
+  margin: 5px;
+  width: 120px;
+  background: black;
+  color: white;
+  border: 2px solid white;
+}
+</style>
+
+</head>
+<body>
+
+<h1>じゃんけんバトル</h1>
+
+<div class="box">
+  あなた HP：<span id="playerHP">10</span><br>
+  敵 HP：<span id="cpuHP">10</span>
+</div>
+
+<div class="box">
+  <div class="enemy">👾</div>
+  <div>スライム が あらわれた！</div>
+</div>
+
+<div class="box">
+  あなた：<div id="playerHand" class="hand">？</div>
+  敵：<div id="cpuHand" class="hand">？</div>
+</div>
+
+<div class="box" id="message">
+  コマンド？
+</div>
+
+<div class="box" id="commands">
+  <button onclick="showJanken()">こうげき</button>
+  <button onclick="escape()">にげる</button>
+</div>
+
+<div class="box" id="janken" style="display:none;">
+  <button onclick="play('グー','✊')">グー</button>
+  <button onclick="play('チョキ','✌️')">チョキ</button>
+  <button onclick="play('パー','✋')">パー</button>
+</div>
+
+<!-- 効果音 -->
+<audio id="attackSound" src="https://www.soundjay.com/button/sounds/button-4.mp3"></audio>
+<audio id="damageSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+let playerHP = 10;
+let cpuHP = 10;
+
+function showJanken() {
+  document.getElementById('janken').style.display = 'block';
+  document.getElementById('message').innerText = '手を選べ！';
+}
+
+function escape() {
+  document.getElementById('message').innerText = 'にげだした！';
+}
+
+function play(player, emoji) {
+
+  document.getElementById('janken').style.display = 'none';
+
+  document.getElementById('playerHand').innerText = emoji;
+  document.getElementById('cpuHand').innerText = '...';
+  document.getElementById('message').innerText = '敵の行動...';
+
+  const hands = [
+    {name: 'グー', emoji: '✊'},
+    {name: 'チョキ', emoji: '✌️'},
+    {name: 'パー', emoji: '✋'}
+  ];
+
+  const cpu = hands[Math.floor(Math.random() * 3)];
+
+  setTimeout(() => {
+
+    document.getElementById('cpuHand').innerText = cpu.emoji;
+
+    let msg = '';
+
+    if (player === cpu.name) {
+      msg = 'あいこ！';
+    } else if (
+      (player === 'グー' && cpu.name === 'チョキ') ||
+      (player === 'チョキ' && cpu.name === 'パー') ||
+      (player === 'パー' && cpu.name === 'グー')
+    ) {
+      msg = 'あなたのこうげき！ -1';
+      cpuHP--;
+      document.getElementById('attackSound').play();
+    } else {
+      msg = '敵のこうげき！ -1';
+      playerHP--;
+      document.getElementById('damageSound').play();
+    }
+
+    document.getElementById('message').innerText = msg;
+    document.getElementById('playerHP').innerText = playerHP;
+    document.getElementById('cpuHP').innerText = cpuHP;
+
+    if (playerHP <= 0) {
+      setTimeout(() => {
+        alert('あなたは負けた...');
+        reset();
+      }, 500);
+    }
+
+    if (cpuHP <= 0) {
+      setTimeout(() => {
+        alert('スライムを倒した！');
+        reset();
+      }, 500);
+    }
+
+  }, 1000);
+}
+
+function reset() {
+  playerHP = 10;
+  cpuHP = 10;
+
+  document.getElementById('playerHP').innerText = playerHP;
+  document.getElementById('cpuHP').innerText = cpuHP;
+  document.getElementById('playerHand').innerText = '？';
+  document.getElementById('cpuHand').innerText = '？';
+  document.getElementById('message').innerText = 'コマンド？';
+}
+</script>
+
+</body>
+</html>
